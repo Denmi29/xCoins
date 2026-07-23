@@ -12,11 +12,11 @@ export default async function CoinOverview() {
         [   coin, 
             coinOHLCData
         ] = await Promise.all([
-            await fetchCoinGecko<CoinDetailsData>(`/coins/${coinId}`, {
+            fetchCoinGecko<CoinDetailsData>(`/coins/${coinId}`, {
                 dex_pair_format: 'symbol'
             }),
             
-            await fetchCoinGecko<OHLCData[]>(`/coins/${coinId}/ohlc`, {
+            fetchCoinGecko<OHLCData[]>(`/coins/${coinId}/ohlc`, {
                 vs_currency: 'usd',
                 days: 1,
                 precision: 'full'

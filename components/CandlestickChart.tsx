@@ -14,7 +14,6 @@ export default function CandlestickChart({children, data, coinId,
     const chartRef = useRef<IChartApi | null>(null);
     const chartSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
 
-    const [loading, setLoading] = useState(false);
     const [period, setPeriod] = useState(initialPeriod);
     const [ohlcData, setOhlcData] = useState<OHLCData[]>(data ?? []);
     const [isPending, startTransition] = useTransition();
@@ -53,7 +52,12 @@ export default function CandlestickChart({children, data, coinId,
             width: continer.clientWidth
         })
         const series = chart.addSeries(CandlestickSeries, getCandlestickConfig())
-        series.setData(convertOHLCData(ohlcData))
+
+        const convertedToSeconds = ohlcData.map((item)=>
+            [Math.floor(item[0]/1000), item[1], item[2], item[3], item[4]] as OHLCData
+        )
+        const converted  = convertOHLCData(convertedToSeconds)
+        series.setData(converted)
         chart.timeScale().fitContent()
 
         chartRef.current = chart;
@@ -63,7 +67,6 @@ export default function CandlestickChart({children, data, coinId,
             if (!entries.length) return;
             chart.applyOptions({
                 width: entries[0].contentRect.width,
-                
             })
         })
         observer.observe(continer)
@@ -74,7 +77,7 @@ export default function CandlestickChart({children, data, coinId,
         chartRef.current = null;
         chartSeriesRef.current = null;        }
 
-    },[height])
+    }, [height, period])
 
     useEffect(() => {
         if (!chartSeriesRef.current) return;
@@ -95,7 +98,7 @@ export default function CandlestickChart({children, data, coinId,
                     <span className='text-sm mx-2 font-medium text-gray-500/90'>Period:</span>
                         {PERIOD_BUTTONS.map(({value, label}) => (
                             <button key={value} className={period === value ? 'config-button-active' : 'config-button'} 
-                            onClick={()=>handlePeriodChange(value)} disabled={loading}>{label}</button>
+                            onClick={()=>handlePeriodChange(value)} disabled={isPending}>{label}</button>
                         ))}
                 </div>
             </div>
