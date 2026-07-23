@@ -13,7 +13,10 @@ const nextConfig: NextConfig = {
                 hostname: "coin-images.coingecko.com",
             }
         ]
-    }
+    },
+
+    allowedDevOrigins: ['172.24.159.193'],
+
 };
 
 export default nextConfig;

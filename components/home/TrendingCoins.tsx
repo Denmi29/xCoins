@@ -91,16 +91,16 @@ export default async function TrendingCoins() {
         return <div>Trading coins fetching failed</div>
     }
     return (
-        <>
+        <div>
             <p>Trending Coins</p>
             <div id="trending-coins">
                 <DataTable
                     columns={trendingCoins_columns}
-                    data={trendingCoins.coins}
+                    data={trendingCoins.coins.slice(0,6) || []}
                     rowKey={(coin) => coin.item.id}
                     tableClassName="trending-coins-table"
                 />
             </div>
-        </>
+        </div>
     );
 }

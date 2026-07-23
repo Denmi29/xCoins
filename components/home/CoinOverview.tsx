@@ -2,19 +2,36 @@ import React from 'react';
 import {fetchCoinGecko} from "@/lib/coingecko.actions";
 import {formatCurrency} from "@/lib/utils";
 import Image from "next/image"
+import CandlestickChart from '../CandlestickChart';
 
 export default async function CoinOverview() {
     let coin;
+    let coinOHLCData;
+    let coinId = 'ethereum'
     try {
-        coin = await fetchCoinGecko<CoinDetailsData>('/coins/ethereum', {
-            dex_pair_format: 'symbol'
-        });
+        [   coin, 
+            coinOHLCData
+        ] = await Promise.all([
+            await fetchCoinGecko<CoinDetailsData>(`/coins/${coinId}`, {
+                dex_pair_format: 'symbol'
+            }),
+            
+            await fetchCoinGecko<OHLCData[]>(`/coins/${coinId}/ohlc`, {
+                vs_currency: 'usd',
+                days: 1,
+                precision: 'full'
+            })
+            
+        ])
+        console.log(coin)
+        console.log(coinOHLCData)
     } catch (error) {
         console.error("Error fetching coin info:", error);
         return <CoinOverviewFallback/>
     }
     return (
         <div id="coin-overview">
+            <CandlestickChart data={coinOHLCData} coinId={`${coinId}`}>
             <div className="header">
                 <Image src={coin.image.large}
                        width={56} height={56}
@@ -24,7 +41,7 @@ export default async function CoinOverview() {
                     <h1>{formatCurrency(coin.market_data.current_price.usd, 'USD', 'ro-RO')}</h1>
                 </div>
             </div>
-
+            </CandlestickChart>
         </div>
     );
 }

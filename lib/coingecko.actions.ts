@@ -18,6 +18,7 @@ export async function fetchCoinGecko<T>(
     params?: QueryParams,
     revalidate = 60
 ):Promise<T> {
+    console.log(endpoint, params)
     const url = qs.stringifyUrl({
         url:`${BASE_URL}/${endpoint}`,
         query: params,
@@ -41,5 +42,4 @@ export async function fetchCoinGecko<T>(
     }
 
     return response.json()
-
 }
